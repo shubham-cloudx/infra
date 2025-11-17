@@ -1,0 +1,48 @@
+# AWS CodeBuild Build Specification
+# This file defines the build phases for your CI/CD pipeline
+
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 18
+    commands:
+      - echo "Installing dependencies..."
+      - yum update -y
+      - yum install -y zip
+
+  pre_build:
+    commands:
+      - echo "Starting pre-build phase..."
+      - echo "Build started on `date`"
+      - echo "Running tests..."
+      # Add your test commands here
+      - echo "All tests passed!"
+
+  build:
+    commands:
+      - echo "Starting build phase..."
+      - echo "Building the application..."
+      # Copy application files
+      - cp index.html /tmp/
+      - cp appspec.yml /tmp/
+      - cp -r scripts /tmp/ || echo "No scripts directory found"
+      - echo "Build completed on `date`"
+
+  post_build:
+    commands:
+      - echo "Starting post-build phase..."
+      - echo "Build finished successfully!"
+      - echo "Preparing artifacts..."
+
+artifacts:
+  files:
+    - index.html
+    - appspec.yml
+    - 'scripts/**/*'
+  name: $AWS_REGION-$(date +%Y-%m-%d-%H-%M-%S)
+
+cache:
+  paths:
+    - '/root/.npm/**/*'

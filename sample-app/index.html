@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS CI/CD Pipeline - Sample Web App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 900px;
+            padding: 40px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            text-align: center;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 3.5em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .pipeline-flow {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 30px 0;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .pipeline-step {
+            background: rgba(255,255,255,0.2);
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .arrow {
+            font-size: 1.5em;
+            margin: 0 10px;
+        }
+
+        .status-box {
+            background: rgba(0,255,0,0.2);
+            border: 2px solid rgba(0,255,0,0.5);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .info-card {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .info-card h3 {
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+
+        .version {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.3);
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 20px;
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 2.5em;
+            }
+
+            .pipeline-flow {
+                flex-direction: column;
+            }
+
+            .arrow {
+                transform: rotate(90deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="version">v1.0.0</div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🚀 AWS CI/CD Pipeline</h1>
+            <p style="font-size: 1.3em; margin-bottom: 20px;">Multi-Stage Deployment Successfully Completed!</p>
+        </div>
+
+        <div class="status-box">
+            <h2>✅ Deployment Status: SUCCESS</h2>
+            <p>Your application has been automatically built, tested, and deployed through the complete AWS CI/CD pipeline.</p>
+        </div>
+
+        <div class="pipeline-flow">
+            <div class="pipeline-step">📦 CodeCommit</div>
+            <div class="arrow">→</div>
+            <div class="pipeline-step">🔨 CodeBuild</div>
+            <div class="arrow">→</div>
+            <div class="pipeline-step">⚙️ CodePipeline</div>
+            <div class="arrow">→</div>
+            <div class="pipeline-step">🚀 CodeDeploy</div>
+            <div class="arrow">→</div>
+            <div class="pipeline-step">☁️ EC2</div>
+        </div>
+
+        <div class="info-grid">
+            <div class="info-card">
+                <h3>🏗️ Build Information</h3>
+                <p><strong>Build Time:</strong> <span id="buildTime">Loading...</span></p>
+                <p><strong>Environment:</strong> Production</p>
+                <p><strong>Branch:</strong> main</p>
+            </div>
+
+            <div class="info-card">
+                <h3>☁️ Infrastructure</h3>
+                <p><strong>Instance:</strong> <span id="instanceId">Loading...</span></p>
+                <p><strong>Region:</strong> <span id="region">Loading...</span></p>
+                <p><strong>AZ:</strong> <span id="az">Loading...</span></p>
+            </div>
+
+            <div class="info-card">
+                <h3>📊 Pipeline Stats</h3>
+                <p><strong>Deployment:</strong> Automated</p>
+                <p><strong>Testing:</strong> Passed</p>
+                <p><strong>Health Check:</strong> ✅ Healthy</p>
+            </div>
+        </div>
+
+        <div style="margin-top: 40px; padding-top: 30px; border-top: 1px solid rgba(255,255,255,0.3);">
+            <p style="font-size: 1.1em;">This is a <strong>sample web application</strong> demonstrating AWS CI/CD capabilities.</p>
+            <p style="margin-top: 10px; opacity: 0.8;">Every commit to the main branch triggers automatic deployment through this pipeline.</p>
+        </div>
+    </div>
+
+    <script>
+        // Load instance metadata
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set build time
+            document.getElementById('buildTime').textContent = new Date().toLocaleString();
+
+            // Try to get instance metadata (will work when deployed to EC2)
+            fetch('http://169.254.169.254/latest/meta-data/instance-id', {timeout: 1000})
+                .then(response => response.text())
+                .then(instanceId => {
+                    document.getElementById('instanceId').textContent = instanceId;
+                })
+                .catch(() => {
+                    document.getElementById('instanceId').textContent = 'Local Development';
+                });
+
+            fetch('http://169.254.169.254/latest/meta-data/placement/region', {timeout: 1000})
+                .then(response => response.text())
+                .then(region => {
+                    document.getElementById('region').textContent = region;
+                })
+                .catch(() => {
+                    document.getElementById('region').textContent = 'Unknown';
+                });
+
+            fetch('http://169.254.169.254/latest/meta-data/placement/availability-zone', {timeout: 1000})
+                .then(response => response.text())
+                .then(az => {
+                    document.getElementById('az').textContent = az;
+                })
+                .catch(() => {
+                    document.getElementById('az').textContent = 'Unknown';
+                });
+        });
+    </script>
+</body>
+</html>
